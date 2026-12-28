@@ -1,53 +1,27 @@
-name: Build lecture index and deploy Pages
+name: Deploy lecture index
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-  schedule:
-    - cron: '25 4 * * *'
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency:
-  group: tds-pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - uses: actions/cache@v4
-        with:
-          path: |
-            .cache/captions
-            .cache/failures.json
-            .cache/playlists.json
-          key: tds-captions-${{ github.run_id }}
-          restore-keys: |
-            tds-captions-
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Build lecture search index
+      - name: Extract lecture index
         run: |
-          python build.py --base-url "${{ steps.pages.outputs.base_url }}"
+          unzip -q lecture-index.zip
           cat site/coverage.json
 
       - uses: actions/upload-pages-artifact@v3
